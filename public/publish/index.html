@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8faf7">
-  <meta name="description" content="Crée ton compte ID, importe un fichier ZIP ou HTML, analyse ton site et publie-le instantanément sur Nom.devstart0.netlify.app.">
+  <meta name="description" content="Importe un projet ZIP ou HTML, analyse ses fichiers et prépare ses versions dans DevStart Studio.">
   <title>Publier un site &amp; Mes Sites — DevStart</title>
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/editor-tools.css">
   <script type="module" src="/assets/publish.js"></script>
 </head>
 <body>
@@ -33,7 +34,7 @@
       <div class="wrap">
         <p class="eyebrow hero-label"><span class="signal-dot"></span> HÉBERGEMENT INSTANTANÉ DEVSTART</p>
         <h1>Publie ton site.<br><span>En ligne immédiatement.</span></h1>
-        <p class="page-hero-sub">Crée ton compte avec ton ID, importe un fichier <strong>.ZIP</strong> complet ou <strong>.HTML</strong>, obtiens ton domaine <code>Nom.devstart0.netlify.app</code> et modifie ton site à volonté.</p>
+        <p class="page-hero-sub">Importe un fichier <strong>.ZIP</strong> ou <strong>.HTML</strong>, crée une version et modifie ton projet dans l’éditeur. Les sites de cet espace sont conservés sur cet appareil.</p>
         <div class="studio-tabs" role="tablist" aria-label="Espaces de publication">
           <button class="studio-tab" type="button" role="tab" aria-selected="true" data-tab="publish"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#upload"/></svg> Publier un site</button>
           <button class="studio-tab" type="button" role="tab" aria-selected="false" data-tab="sites"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg> Mes Sites (<span data-sites-count>0</span>)</button>
@@ -55,6 +56,19 @@
               </div>
 
               <div id="publish-account-banner" style="margin-bottom:16px;padding:12px;border-radius:12px;background:var(--wash);border:1px solid var(--line)"></div>
+
+              <div class="template-picker">
+                <div><p class="eyebrow">CRÉATION RAPIDE</p><strong>Partir d’un modèle</strong></div>
+                <label>Nom du projet <input id="template-name" placeholder="Mon studio"></label>
+                <label>Type de site
+                  <select id="template-kind">
+                    <option value="portfolio">Portfolio</option>
+                    <option value="evenement">Événement</option>
+                    <option value="boutique">Catalogue</option>
+                  </select>
+                </label>
+                <button class="button button-small button-dark" type="button" id="create-template">Créer les fichiers</button>
+              </div>
 
               <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Déposer un fichier ZIP ou HTML">
                 <div class="dropzone-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#upload"/></svg></div>
@@ -82,7 +96,7 @@
                 </div>
 
                 <div class="domain-preview-bar" aria-live="polite">
-                  <span>https://</span><span class="slug-highlight" id="slug-preview">nom</span><span>.devstart0.netlify.app</span>
+                  <span>/s/</span><span class="slug-highlight" id="slug-preview">nom</span><span>/</span>
                   <span style="margin-left:auto;font-size:11px;opacity:.85" id="local-route-preview">/s/nom/</span>
                 </div>
                 <p class="domain-status" id="slug-status"></p>
@@ -122,6 +136,17 @@
               <button class="button button-dark" type="button" id="new-site-from-list"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg> Publier un nouveau site</button>
             </div>
           </div>
+          <div class="template-picker">
+            <label>Rechercher un site <input type="search" id="site-search" placeholder="Titre ou nom"></label>
+            <label>Trier par
+              <select id="site-sort">
+                <option value="recent">Modification récente</option>
+                <option value="name">Nom</option>
+                <option value="size">Taille</option>
+              </select>
+            </label>
+            <span id="site-list-summary" role="status"></span>
+          </div>
           <div id="sites-list-container" class="sites-grid"></div>
         </div>
 
@@ -141,6 +166,13 @@
                 <button class="button button-small button-dark" type="button" id="editor-push-update"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#upload"/></svg> Publier la mise à jour</button>
                 <button class="button button-small button-acid" type="button" id="editor-ask-agent"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bot"/></svg> Modifier avec Agent IA</button>
                 <button class="button button-small button-light" type="button" id="editor-history-btn"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#history"/></svg> Historique</button>
+              </div>
+              <div class="editor-tools" aria-label="Outils de mise à jour">
+                <button class="button button-small button-light" type="button" id="editor-import-zip">Importer une mise à jour ZIP</button>
+                <input type="file" id="editor-zip-input" accept=".zip,application/zip" hidden>
+                <button class="button button-small button-light" type="button" id="editor-export-draft">Exporter le brouillon ZIP</button>
+                <label class="editor-auto-label"><input type="checkbox" id="editor-auto-publish"> Publier automatiquement après 10 s d’inactivité</label>
+                <span id="editor-draft-status" role="status" aria-live="polite">Brouillon local</span>
               </div>
             </div>
 

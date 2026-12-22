@@ -26,6 +26,8 @@ import {
   updateSiteStatus,
 } from './storage.js';
 import { createZipBlob } from './zip.js';
+import { compareFiles, readDraft, removeDraft, writeDraft } from './editor-drafts.js';
+import { createSiteTemplate } from './site-templates.js';
 
 let stagedFiles = {};
 let stagedAnalysis = null;
@@ -33,6 +35,60 @@ let activeEditorSlug = '';
 let activeEditorFiles = {};
 let activeEditorPath = '';
 let previewDebounce;
+let editorLoadedSlug = '';
+let editorLoadSequence = 0;
+let editorRevision = 0;
+let editorDirty = false;
+let draftTimer;
+let autoPublishTimer;
+let draftWrites = Promise.resolve();
+let publishQueue = Promise.resolve();
+
+const draftStatus = document.querySelector('#editor-draft-status');
+const autoPublish = document.querySelector('#editor-auto-publish');
+
+function queueDraftWrite(operation) {
+  const result = draftWrites.then(operation);
+  draftWrites = result.catch(() => {});
+  return result;
+}
+
+async function saveEditorDraft() {
+  clearTimeout(draftTimer);
+  if (!editorLoadedSlug || !editorDirty) return;
+  const slug = editorLoadedSlug;
+  const revision = editorRevision;
+  const files = structuredClone(activeEditorFiles);
+  try {
+    await queueDraftWrite(() => writeDraft(slug, files));
+    if (editorLoadedSlug === slug && editorRevision === revision) draftStatus.textContent = 'Brouillon enregistré sur cet appareil';
+  } catch (error) {
+    draftStatus.textContent = 'Sauvegarde locale impossible';
+    notice(error.message || 'Impossible de sauvegarder le brouillon.');
+  }
+}
+
+function markEditorChanged() {
+  if (!editorLoadedSlug) return;
+  editorDirty = true;
+  editorRevision += 1;
+  draftStatus.textContent = 'Enregistrement du brouillon…';
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveEditorDraft, 400);
+  scheduleAutoPublish();
+}
+
+function scheduleAutoPublish() {
+  clearTimeout(autoPublishTimer);
+  if (autoPublish.checked && editorLoadedSlug && editorDirty) {
+    autoPublishTimer = setTimeout(() => publishEditorChanges(true), 10000);
+  }
+}
+
+autoPublish.addEventListener('change', scheduleAutoPublish);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveEditorDraft();
+});
 
 const tabButtons = document.querySelectorAll('[data-tab]');
 const panels = document.querySelectorAll('[data-panel]');
@@ -114,11 +170,11 @@ async function validateSlugAndButton() {
     slugStatus.className = 'domain-status err';
     publishBtn.disabled = true;
   } else if (check.ownedBySelf) {
-    slugStatus.textContent = `Ton site ${clean}.devstart0.netlify.app sera mis à jour vers la version suivante.`;
+    slugStatus.textContent = `Le site /s/${clean}/ recevra une nouvelle version.`;
     slugStatus.className = 'domain-status ok';
     publishBtn.disabled = !hasEntry;
   } else {
-    slugStatus.textContent = `${clean}.devstart0.netlify.app est disponible !`;
+    slugStatus.textContent = `Le chemin /s/${clean}/ est disponible sur cet appareil.`;
     slugStatus.className = 'domain-status ok';
     publishBtn.disabled = !hasEntry;
   }
@@ -174,6 +230,20 @@ async function ingestFiles(fileList) {
 }
 
 document.querySelector('#pick-zip-html').addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+
+document.querySelector('#create-template').addEventListener('click', async () => {
+  const name = document.querySelector('#template-name').value.trim() || 'Mon nouveau projet';
+  const kind = document.querySelector('#template-kind').value;
+  stagedFiles = createSiteTemplate(kind, name);
+  stagedAnalysis = analyzeSiteFiles(stagedFiles);
+  titleInput.value = name;
+  slugInput.value = slugify(name);
+  descInput.value = stagedAnalysis.detectedDescription || '';
+  publishedSuccess.hidden = true;
+  renderAnalysis();
+  await validateSlugAndButton();
+  notice('Modèle créé. Tu peux ouvrir l’aperçu ou publier les fichiers.');
+});
 document.querySelector('#pick-folder').addEventListener('click', (e) => { e.stopPropagation(); folderInput.click(); });
 dropzone.addEventListener('click', () => fileInput.click());
 dropzone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
@@ -291,7 +361,7 @@ document.querySelector('#publish-form').addEventListener('submit', async (e) => 
     publishedSuccess.hidden = false;
     publishedSuccess.innerHTML = `
       <h3>Site publié immédiatement (v${site.version}) !</h3>
-      <p>Domaine attribué : <strong>https://${escapeHtml(site.domain)}</strong><br>URL autonome locale (sans aucune barre DevStart) : <code>${escapeHtml(location.origin + livePath)}</code></p>
+      <p>Adresse locale : <code>${escapeHtml(location.origin + livePath)}</code><br>Ce site est disponible sur cet appareil.</p>
       <div class="button-row" style="margin-top:12px">
         <a class="button button-acid" href="${livePath}" target="_blank" rel="noopener">${icon('diagonal')} Ouvrir mon site seul</a>
         <button class="button button-light" type="button" id="edit-just-published">${icon('edit')} Modifier le code</button>
@@ -304,7 +374,7 @@ document.querySelector('#publish-form').addEventListener('submit', async (e) => 
     });
     publishedSuccess.querySelector('#view-in-mysites').addEventListener('click', () => switchTab('sites'));
     await refreshAccountBanner();
-    notice(`Site ${site.domain} publié !`);
+    notice(`Version de ${site.title} enregistrée sur cet appareil.`);
   } catch (err) {
     notice(err.message);
   }
@@ -319,8 +389,19 @@ async function renderMySites() {
     container.querySelector('#go-acc')?.addEventListener('click', () => switchTab('account'));
     return;
   }
-  const sites = await listSitesByOwner(ownerId);
+  let sites = await listSitesByOwner(ownerId);
+  const totalSites = sites.length;
+  const query = document.querySelector('#site-search').value.trim().toLowerCase();
+  const sort = document.querySelector('#site-sort').value;
+  sites = sites.filter(site => !query || `${site.title} ${site.slug}`.toLowerCase().includes(query));
+  if (sort === 'name') sites.sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+  if (sort === 'size') sites.sort((a, b) => b.totalBytes - a.totalBytes);
+  document.querySelector('#site-list-summary').textContent = `${sites.length} sur ${totalSites} site(s)`;
   if (!sites.length) {
+    if (totalSites && query) {
+      container.innerHTML = '<div class="empty-state"><strong>Aucun site ne correspond à la recherche.</strong></div>';
+      return;
+    }
     container.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><strong>Aucun site publié pour @${escapeHtml(ownerId)}</strong><p>Importe un fichier ZIP ou HTML pour publier ton premier site.</p><button class="button button-dark" type="button" id="go-pub">Publier mon premier site</button></div>`;
     container.querySelector('#go-pub')?.addEventListener('click', () => switchTab('publish'));
     return;
@@ -331,7 +412,7 @@ async function renderMySites() {
       <div class="site-card-head">
         <div>
           <h3 style="font-size:18px;font-weight:800">${escapeHtml(s.title)}</h3>
-          <a class="site-domain-link" href="/s/${escapeHtml(s.slug)}/" target="_blank" rel="noopener">https://${escapeHtml(s.domain)} ${icon('diagonal')}</a>
+          <a class="site-domain-link" href="/s/${escapeHtml(s.slug)}/" target="_blank" rel="noopener">/s/${escapeHtml(s.slug)}/ ${icon('diagonal')}</a>
         </div>
         <span class="site-badge ${s.status === 'paused' ? 'paused' : ''}">${s.status === 'paused' ? 'En pause' : `En ligne · v${s.version}`}</span>
       </div>
@@ -347,6 +428,7 @@ async function renderMySites() {
         <button class="button button-small button-light" type="button" data-edit-site="${escapeHtml(s.slug)}">${icon('edit')} Modifier</button>
         <button class="button button-small button-acid" type="button" data-agent-site="${escapeHtml(s.slug)}">${icon('bot')} Agent IA</button>
         <button class="button button-small button-light" type="button" data-zip-site="${escapeHtml(s.slug)}">${icon('download')} ZIP</button>
+        <button class="button button-small button-light" type="button" data-copy-site="${escapeHtml(s.slug)}">Dupliquer</button>
         <button class="button button-small button-light" type="button" data-toggle-site="${escapeHtml(s.slug)}">${s.status === 'paused' ? 'Réactiver' : 'Pause'}</button>
         <button class="icon-button" type="button" data-del-site="${escapeHtml(s.slug)}" title="Supprimer">${icon('trash')}</button>
       </div>
@@ -389,10 +471,33 @@ async function renderMySites() {
       renderMySites();
     });
   });
+  container.querySelectorAll('[data-copy-site]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const source = await getSite(btn.dataset.copySite);
+      if (!source) return;
+      const proposed = prompt('Nom du nouveau site', `${source.slug}-copie`);
+      if (!proposed) return;
+      const slug = slugify(proposed);
+      const availability = await checkSlugAvailability(slug);
+      if (!availability.available || availability.ownedBySelf) return notice(availability.reason || 'Ce nom existe déjà.');
+      try {
+        await publishSite({
+          slug, ownerId, title: `${source.title} (copie)`, description: source.description,
+          entryFile: source.entryFile, files: await getSiteFiles(source.slug),
+          analysis: source.analysis, note: `Copie de ${source.title}`,
+        });
+        notice('Site dupliqué.');
+        await refreshAccountBanner();
+        await renderMySites();
+      } catch (error) {
+        notice(error.message || 'Duplication impossible.');
+      }
+    });
+  });
   container.querySelectorAll('[data-del-site]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const slug = btn.dataset.delSite;
-      if (!confirm(`Supprimer définitivement le site "${slug}.devstart0.netlify.app" ?`)) return;
+      if (!confirm(`Supprimer définitivement le site "${slug}" ?`)) return;
       await deleteSite(slug);
       await refreshAccountBanner();
       renderMySites();
@@ -402,6 +507,8 @@ async function renderMySites() {
 }
 
 document.querySelector('#new-site-from-list').addEventListener('click', () => switchTab('publish'));
+document.querySelector('#site-search').addEventListener('input', renderMySites);
+document.querySelector('#site-sort').addEventListener('change', renderMySites);
 
 // === TAB 3: LIVE EDITOR & UPDATES ===
 const siteSelect = document.querySelector('#editor-site-select');
@@ -431,9 +538,19 @@ async function loadEditorSiteList() {
 }
 
 async function openSiteInEditor(slug) {
+  const sequence = ++editorLoadSequence;
+  clearTimeout(autoPublishTimer);
+  await saveEditorDraft();
+  const [site, files, draft] = await Promise.all([
+    getSite(slug), getSiteFiles(slug), readDraft(slug).catch(() => null),
+  ]);
+  if (sequence !== editorLoadSequence) return;
   activeEditorSlug = slug;
-  const site = await getSite(slug);
-  activeEditorFiles = await getSiteFiles(slug);
+  editorLoadedSlug = slug;
+  activeEditorFiles = draft?.files || files;
+  editorRevision += 1;
+  editorDirty = Boolean(draft);
+  draftStatus.textContent = draft ? 'Brouillon local restauré' : 'Version publiée chargée';
   versionBadge.textContent = site ? `v${site.version}` : '—';
   openLiveLink.href = `/s/${slug}/`;
   const paths = Object.keys(activeEditorFiles).sort();
@@ -441,6 +558,7 @@ async function openSiteInEditor(slug) {
   renderEditorTree();
   selectEditorFile(activeEditorPath);
   refreshEditorPreview();
+  scheduleAutoPublish();
 }
 
 function renderEditorTree() {
@@ -493,6 +611,7 @@ codeArea.addEventListener('input', () => {
   if (!activeEditorPath || !activeEditorFiles[activeEditorPath]) return;
   activeEditorFiles[activeEditorPath].text = codeArea.value;
   activeEditorFiles[activeEditorPath].size = new TextEncoder().encode(codeArea.value).length;
+  markEditorChanged();
   clearTimeout(previewDebounce);
   previewDebounce = setTimeout(refreshEditorPreview, 320);
 });
@@ -517,6 +636,7 @@ document.querySelector('#editor-add-file').addEventListener('click', () => {
     base64: null,
     size: 0,
   };
+  markEditorChanged();
   selectEditorFile(clean);
 });
 
@@ -535,6 +655,7 @@ editorAssetInput.addEventListener('change', async () => {
   }
   renderEditorTree();
   refreshEditorPreview();
+  markEditorChanged();
   notice('Fichier(s) ajouté(s) au projet.');
   editorAssetInput.value = '';
 });
@@ -543,28 +664,131 @@ document.querySelector('#editor-delete-file').addEventListener('click', () => {
   if (!activeEditorPath || !activeEditorFiles[activeEditorPath]) return;
   if (!confirm(`Supprimer "${activeEditorPath}" ?`)) return;
   delete activeEditorFiles[activeEditorPath];
+  markEditorChanged();
   const next = Object.keys(activeEditorFiles)[0] || '';
   selectEditorFile(next);
   refreshEditorPreview();
 });
 
-document.querySelector('#editor-push-update').addEventListener('click', async () => {
-  if (!activeEditorSlug) return;
-  const site = await getSite(activeEditorSlug);
-  const note = document.querySelector('#editor-commit-note').value.trim() || `Mise à jour v${(site?.version || 1) + 1}`;
-  const updated = await publishSite({
-    slug: site.slug,
-    ownerId: site.ownerId,
-    title: site.title,
-    description: site.description,
-    entryFile: activeEditorFiles[site.entryFile] ? site.entryFile : 'index.html',
-    files: activeEditorFiles,
-    analysis: analyzeSiteFiles(activeEditorFiles),
-    note,
+function publishEditorChanges(automatic = false) {
+  if (!editorLoadedSlug) return;
+  clearTimeout(autoPublishTimer);
+  const slug = editorLoadedSlug;
+  const revision = editorRevision;
+  const files = structuredClone(activeEditorFiles);
+  const noteInput = document.querySelector('#editor-commit-note');
+  const requestedNote = noteInput.value.trim();
+  publishQueue = publishQueue.then(async () => {
+    const site = await getSite(slug);
+    if (!site) throw new Error('Site introuvable.');
+    const analysis = analyzeSiteFiles(files);
+    if (!analysis.entryFile) throw new Error('Ajoute une page HTML avant de publier.');
+    const updated = await publishSite({
+      slug, ownerId: site.ownerId, title: site.title, description: site.description,
+      entryFile: files[site.entryFile] ? site.entryFile : analysis.entryFile,
+      files, analysis,
+      note: requestedNote || (automatic ? 'Mise à jour automatique' : 'Mise à jour depuis l’éditeur'),
+    });
+    if (editorLoadedSlug === slug && editorRevision === revision) {
+      editorDirty = false;
+      clearTimeout(draftTimer);
+      await queueDraftWrite(() => removeDraft(slug));
+      versionBadge.textContent = `v${updated.version}`;
+      noteInput.value = '';
+      draftStatus.textContent = 'Version publiée sur cet appareil';
+    }
+    notice(`Version v${updated.version} enregistrée.`);
+  }).catch((error) => {
+    draftStatus.textContent = 'Mise à jour interrompue';
+    notice(error.message || 'Impossible de publier la mise à jour.');
   });
-  versionBadge.textContent = `v${updated.version}`;
-  document.querySelector('#editor-commit-note').value = '';
-  notice(`Mise à jour v${updated.version} publiée immédiatement !`);
+  return publishQueue;
+}
+
+document.querySelector('#editor-push-update').addEventListener('click', () => publishEditorChanges());
+
+const editorZipInput = document.querySelector('#editor-zip-input');
+document.querySelector('#editor-import-zip').addEventListener('click', () => {
+  if (editorLoadedSlug) editorZipInput.click();
+  else notice('Choisis d’abord un site à modifier.');
+});
+
+editorZipInput.addEventListener('change', async () => {
+  const archive = editorZipInput.files[0];
+  const slug = editorLoadedSlug;
+  editorZipInput.value = '';
+  if (!archive || !slug) return;
+  try {
+    const imported = await parseImportedFileList([archive]);
+    if (!Object.keys(imported).length) throw new Error('Cette archive est vide.');
+    if (slug !== editorLoadedSlug) return;
+    const dialog = makeDialog('zip-update', `
+      <p>Choisis comment appliquer cette archive au brouillon du site.</p>
+      <label class="editor-dialog-label">Mode d’import
+        <select id="zip-update-mode">
+          <option value="merge">Fusionner les fichiers</option>
+          <option value="replace">Remplacer tous les fichiers</option>
+        </select>
+      </label>
+      <pre id="zip-update-summary" class="zip-update-summary"></pre>
+      <div class="button-row">
+        <button type="button" class="button button-dark" id="zip-update-apply">Appliquer au brouillon</button>
+        <button type="button" class="button button-light" id="zip-update-cancel">Annuler</button>
+      </div>`);
+    dialog.title.textContent = 'Importer une mise à jour ZIP';
+    dialog.kicker.textContent = archive.name;
+    const mode = dialog.dialog.querySelector('#zip-update-mode');
+    const summary = dialog.dialog.querySelector('#zip-update-summary');
+    const makeFiles = () => {
+      const next = mode.value === 'merge' ? { ...activeEditorFiles } : {};
+      for (const [path, file] of Object.entries(imported)) {
+        next[path] = { ...file, key: `${slug}::${path}`, slug, path };
+      }
+      return next;
+    };
+    const describe = () => {
+      const diff = compareFiles(activeEditorFiles, makeFiles());
+      summary.textContent = `Ajoutés : ${diff.added.length} · Modifiés : ${diff.changed.length} · Retirés : ${diff.removed.length}\n` +
+        [...diff.added.map(p => `+ ${p}`), ...diff.changed.map(p => `~ ${p}`), ...diff.removed.map(p => `− ${p}`)]
+          .slice(0, 35).join('\n');
+    };
+    mode.addEventListener('change', describe);
+    dialog.dialog.querySelector('#zip-update-cancel').addEventListener('click', () => dialog.dialog.close());
+    dialog.dialog.querySelector('#zip-update-apply').addEventListener('click', () => {
+      if (slug !== editorLoadedSlug) { dialog.dialog.close(); return; }
+      const next = makeFiles();
+      if (!analyzeSiteFiles(next).entryFile) {
+        notice('Le projet doit contenir une page HTML.');
+        return;
+      }
+      activeEditorFiles = next;
+      const paths = Object.keys(next).sort();
+      selectEditorFile(next[activeEditorPath] ? activeEditorPath : (next['index.html'] ? 'index.html' : paths[0]));
+      markEditorChanged();
+      refreshEditorPreview();
+      dialog.dialog.close();
+      notice('Archive appliquée au brouillon.');
+    });
+    dialog.dialog.addEventListener('close', () => dialog.dialog.remove(), { once: true });
+    describe();
+    dialog.dialog.showModal();
+  } catch (error) {
+    notice(error.message || 'Import ZIP impossible.');
+  }
+});
+
+document.querySelector('#editor-export-draft').addEventListener('click', async () => {
+  if (!editorLoadedSlug) return notice('Choisis d’abord un site à exporter.');
+  try {
+    const encoder = new TextEncoder();
+    const files = Object.values(activeEditorFiles).map(file => ({
+      name: file.path,
+      bytes: file.text != null ? encoder.encode(file.text) : Uint8Array.from(atob(file.base64 || ''), c => c.charCodeAt(0)),
+    }));
+    downloadBlob(`${editorLoadedSlug}-brouillon.zip`, await createZipBlob(files));
+  } catch (error) {
+    notice(error.message || 'Export ZIP impossible.');
+  }
 });
 
 document.querySelector('#editor-ask-agent').addEventListener('click', () => {

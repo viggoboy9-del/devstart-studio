@@ -1,5 +1,5 @@
 const cachePrefix = 'devstart-studio-';
-const cacheName = `${cachePrefix}v6`;
+const cacheName = `${cachePrefix}v7`;
 const offlinePage = '/offline.html';
 
 const shell = [
@@ -10,6 +10,7 @@ const shell = [
   '/assets/publish.js', '/assets/agent.js', '/assets/vault.js', '/assets/app-shell.js',
   '/assets/ai-knowledge.js', '/assets/shared.js', '/assets/pwa.js',
   '/assets/storage.js', '/assets/analyzer.js', '/assets/zip.js',
+  '/assets/editor-drafts.js', '/assets/editor-tools.css', '/assets/site-templates.js',
   '/assets/prompts-web.js', '/assets/prompts-visuels.js',
   '/assets/prompt-images/visual-advert.svg',
   '/assets/prompt-images/visual-app-icons.svg',

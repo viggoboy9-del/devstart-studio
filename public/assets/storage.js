@@ -218,7 +218,7 @@ export async function publishSite({
   if (!cleanSlug || !cleanOwner) throw new Error('Nom de site et ID utilisateur requis.');
   const existing = await getSite(cleanSlug);
   if (existing && existing.ownerId !== cleanOwner) {
-    throw new Error(`Le domaine ${cleanSlug}.devstart0.netlify.app appartient déjà à un autre compte.`);
+    throw new Error(`Le nom ${cleanSlug} est déjà utilisé par un autre compte local.`);
   }
 
   const normalizedFiles = {};
@@ -250,7 +250,7 @@ export async function publishSite({
     ownerId: cleanOwner,
     title: title?.trim() || cleanSlug,
     description: description?.trim() || '',
-    domain: `${cleanSlug}.devstart0.netlify.app`,
+    domain: `${location.host}/s/${cleanSlug}/`,
     localUrl: `/s/${cleanSlug}/`,
     entryFile: entryFile || 'index.html',
     version,
