@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chargement du site…</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#fbfcfa;color:#15372e;padding:24px}
+    .box{max-width:460px;text-align:center;background:#fff;border:1px solid #dfe7de;border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(21,55,46,.08)}
+    h1{margin:0 0 8px;font-size:22px}
+    p{margin:0 0 16px;color:#4f625a;font-size:14px;line-height:1.5}
+    a.btn{display:inline-block;padding:10px 16px;border-radius:9px;background:#15372e;color:#fff;text-decoration:none;font-weight:700;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="box" id="status-box">
+    <h1>Chargement du site publié…</h1>
+    <p id="status-msg">Préparation de l’espace isolé.</p>
+  </div>
+  <script>
+    (async () => {
+      const box = document.getElementById('status-box');
+      const msg = document.getElementById('status-msg');
+      const params = new URLSearchParams(location.search);
+      const pathMatch = location.pathname.match(/^\/s\/([a-z0-9-]+)(?:\/(.*))?$/i);
+      const slug = (params.get('site') || (pathMatch && pathMatch[1]) || '').toLowerCase();
+      const subPath = (pathMatch && pathMatch[2]) || '';
+
+      if (!slug) {
+        box.innerHTML = '<h1>Aucun site sélectionné</h1><p>Retourne sur DevStart pour publier ou choisir un site.</p><a class="btn" href="/publish/">Aller sur Publier un site</a>';
+        return;
+      }
+
+      if ('serviceWorker' in navigator) {
+        try {
+          await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+        } catch {}
+      }
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open('devstart_studio_db', 2);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('accounts')) db.createObjectStore('accounts', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('sites')) db.createObjectStore('sites', { keyPath: 'slug' });
+            if (!db.objectStoreNames.contains('siteFiles')) {
+              const f = db.createObjectStore('siteFiles', { keyPath: 'key' });
+              f.createIndex('slug', 'slug', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('siteHistory')) {
+              const h = db.createObjectStore('siteHistory', { keyPath: 'id' });
+              h.createIndex('slug', 'slug', { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function getAllBySlug(db, store, s) {
+        return new Promise((resolve, reject) => {
+          const req = db.transaction(store, 'readonly').objectStore(store).index('slug').getAll(s);
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function getOne(db, store, key) {
+        return new Promise((resolve, reject) => {
+          const req = db.transaction(store, 'readonly').objectStore(store).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      try {
+        const db = await openDB();
+        let site = await getOne(db, 'sites', slug);
+        let filesList = await getAllBySlug(db, 'siteFiles', slug);
+
+        if (!site) {
+          const res = await fetch('/api/sites/' + encodeURIComponent(slug));
+          if (res.ok) {
+            const data = await res.json();
+            site = data.site;
+            const fres = await fetch('/api/sites/' + encodeURIComponent(slug) + '/files');
+            if (fres.ok) {
+              const fdata = await fres.json();
+              filesList = Object.values(fdata.files || {});
+            }
+          }
+        }
+
+        if (!site) {
+          box.innerHTML = '<h1>Site introuvable</h1><p>Le domaine <strong>' + slug + '.devstart0.netlify.app</strong> n’est pas encore publié sur cet appareil.</p><a class="btn" href="/publish/">Publier ce site</a>';
+          return;
+        }
+        if (site.status === 'paused') {
+          box.innerHTML = '<h1>Site en pause</h1><p>Le site <strong>' + slug + '.devstart0.netlify.app</strong> est temporairement désactivé par son propriétaire.</p>';
+          return;
+        }
+
+        const filesMap = {};
+        for (const f of filesList) filesMap[f.path] = f;
+        const entryPath = subPath && filesMap[subPath] ? subPath : (site.entryFile || 'index.html');
+        const entry = filesMap[entryPath];
+        if (!entry || entry.text == null) {
+          box.innerHTML = '<h1>Page introuvable</h1><p>Le fichier d’entrée <code>' + entryPath + '</code> est absent.</p>';
+          return;
+        }
+
+        // Inline local assets as Blob URLs when Service Worker isn't yet controlling the page
+        const blobUrls = {};
+        for (const [p, f] of Object.entries(filesMap)) {
+          if (p === entryPath) continue;
+          let blob;
+          if (f.text != null) {
+            blob = new Blob([f.text], { type: f.mime || 'text/plain' });
+          } else if (f.base64) {
+            const bin = atob(f.base64);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            blob = new Blob([arr], { type: f.mime || 'application/octet-stream' });
+          }
+          if (blob) blobUrls[p] = URL.createObjectURL(blob);
+        }
+
+        let html = entry.text;
+        for (const [p, burl] of Object.entries(blobUrls)) {
+          const escaped = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp('(["\'])(\\.\\/|\\/)?' + escaped + '(\\?[^"\']*)?\\1', 'g');
+          html = html.replace(re, '$1' + burl + '$1');
+        }
+
+        document.open();
+        document.write(html);
+        document.close();
+      } catch (err) {
+        msg.textContent = 'Erreur : ' + (err && err.message ? err.message : String(err));
+      }
+    })();
+  </script>
+</body>
+</html>

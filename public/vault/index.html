@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8faf7">
+  <meta name="description" content="Coffre DevStart : 16 snippets de code modernes, pack de 48 icônes vectorielles SVG, 14 logos personnalisables et 16 compétences IA.">
+  <title>Coffre Code, SVG, Logos &amp; Skills — DevStart</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/vault.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="app-sidebar-slot"></div>
+    <div class="app-main-col">
+      <div class="app-mobile-bar">
+        <div class="app-mobile-bar-left">
+          <button type="button" class="icon-button" data-mobile-drawer-open aria-label="Menu"><svg class="icon"><use href="/assets/icons.svg#menu"/></svg></button>
+          <a class="brand" href="/" style="font-size:17px"><img width="28" height="28" src="/assets/mark.svg" alt=""><span>Dev<span>Start</span></span></a>
+        </div>
+        <div class="app-mobile-bar-right">
+          <button class="account-pill" type="button" data-account-pill><svg class="icon"><use href="/assets/icons.svg#user"/></svg><span>ID</span></button>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Thème"><svg class="icon"><use href="/assets/icons.svg#moon"/></svg></button>
+        </div>
+      </div>
+
+      <main class="dash-wrap" id="contenu">
+        <header class="dash-header">
+          <div>
+            <p class="eyebrow"><span class="signal-dot"></span> COFFRE DE RESSOURCES PRO</p>
+            <h1>Code Vault, Icônes <span>SVG, Logos &amp; Skills.</span></h1>
+            <p class="dash-sub">16 composants prêts pour la production, 48 icônes vectorielles SVG, 14 générateurs de logos et 16 compétences IA activables.</p>
+          </div>
+          <div class="button-row">
+            <a class="button button-acid" href="/agent/?panel=brain"><svg class="icon"><use href="/assets/icons.svg#bot"/></svg> Ouvrir Agent IA</a>
+          </div>
+        </header>
+
+        <div class="studio-tabs" role="tablist" style="margin-bottom:18px;margin-top:0">
+          <button class="studio-tab" type="button" role="tab" aria-selected="true" data-vtab="code"><svg class="icon"><use href="/assets/icons.svg#code"/></svg> Code Vault (<span id="count-code">16</span>)</button>
+          <button class="studio-tab" type="button" role="tab" aria-selected="false" data-vtab="icons"><svg class="icon"><use href="/assets/icons.svg#spark"/></svg> Icônes SVG (<span id="count-icons">48</span>)</button>
+          <button class="studio-tab" type="button" role="tab" aria-selected="false" data-vtab="logos"><svg class="icon"><use href="/assets/icons.svg#image"/></svg> Logos (<span id="count-logos">14</span>)</button>
+          <button class="studio-tab" type="button" role="tab" aria-selected="false" data-vtab="skills"><svg class="icon"><use href="/assets/icons.svg#brain"/></svg> Skills IA (<span id="count-skills">16</span>)</button>
+        </div>
+
+        <section data-vpanel="code">
+          <div class="dash-card" style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input id="code-search" type="search" placeholder="Filtrer les composants (navbar, bento, table, modale…)" style="flex:1;min-width:200px;min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink)">
+            <div id="code-filters" class="filter-list"></div>
+          </div>
+          <div id="vault-code-grid" class="vault-grid"></div>
+        </section>
+
+        <section data-vpanel="icons" hidden>
+          <div class="dash-card" style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input id="icon-search" type="search" placeholder="Rechercher une icône (rocket, shield, chart, code…)" style="flex:1;min-width:190px;min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink)">
+            <div id="icon-filters" class="filter-list"></div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700">Taille
+              <select id="icon-size" style="min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)">
+                <option value="20">20px</option>
+                <option value="24" selected>24px</option>
+                <option value="32">32px</option>
+              </select>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700">Format
+              <select id="icon-format" style="min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)">
+                <option value="svg">SVG</option>
+                <option value="jsx">React JSX</option>
+              </select>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700">Couleur <input type="color" id="icon-color" value="#15372e" style="width:36px;height:32px;border:0;background:none;cursor:pointer"></label>
+          </div>
+          <div id="vault-icons-grid" class="icons-grid"></div>
+        </section>
+
+        <section data-vpanel="logos" hidden>
+          <div class="dash-card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <label style="display:grid;gap:4px;font-size:11px;font-weight:800;flex:1;min-width:160px">Nom de la marque<input id="logo-brand" value="DevStart" maxlength="16" style="min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)"></label>
+            <label style="display:grid;gap:4px;font-size:11px;font-weight:800">Fond<input type="color" id="logo-primary" value="#15372e" style="width:52px;height:36px;border:0;background:none;cursor:pointer"></label>
+            <label style="display:grid;gap:4px;font-size:11px;font-weight:800">Accent<input type="color" id="logo-accent" value="#d1f580" style="width:52px;height:36px;border:0;background:none;cursor:pointer"></label>
+          </div>
+          <div id="vault-logos-grid" class="logos-grid"></div>
+        </section>
+
+        <section data-vpanel="skills" hidden>
+          <div id="vault-skills-grid" class="vault-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <nav class="mobile-dock" aria-label="Navigation mobile">
+    <a class="dock-item" href="/"><svg class="icon"><use href="/assets/icons.svg#home"/></svg><span>Accueil</span></a>
+    <a class="dock-item" href="/library/"><svg class="icon"><use href="/assets/icons.svg#layers"/></svg><span>Bibliothèque</span></a>
+    <a class="dock-item dock-plus" href="/publish/" aria-label="Publier un site"><span class="dock-plus-circle"><svg class="icon"><use href="/assets/icons.svg#plus"/></svg></span><span>Publier</span></a>
+    <a class="dock-item" href="/creator/"><svg class="icon"><use href="/assets/icons.svg#spark"/></svg><span>Creator</span></a>
+    <a class="dock-item" href="/agent/"><svg class="icon"><use href="/assets/icons.svg#bot"/></svg><span>Agent IA</span></a>
+  </nav>
+</body>
+</html>

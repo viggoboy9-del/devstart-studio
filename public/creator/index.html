@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8faf7">
+  <meta name="description" content="Compose un brief visuel, prévisualise une maquette SVG en direct et transforme-le en prompt IA avec DevStart Creator.">
+  <title>DevStart Creator — Atelier de prompts visuels</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/creator.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="app-sidebar-slot"></div>
+    <div class="app-main-col">
+      <div class="app-mobile-bar">
+        <div class="app-mobile-bar-left">
+          <button type="button" class="icon-button" data-mobile-drawer-open aria-label="Menu"><svg class="icon"><use href="/assets/icons.svg#menu"/></svg></button>
+          <a class="brand" href="/" style="font-size:17px"><img width="28" height="28" src="/assets/mark.svg" alt=""><span>Dev<span>Start</span></span></a>
+        </div>
+        <div class="app-mobile-bar-right">
+          <button class="account-pill" type="button" data-account-pill><svg class="icon"><use href="/assets/icons.svg#user"/></svg><span>ID</span></button>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Thème"><svg class="icon"><use href="/assets/icons.svg#moon"/></svg></button>
+        </div>
+      </div>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <main id="contenu" tabindex="-1">
+    <section class="creator-hero" aria-labelledby="hero-title">
+      <div class="wrap creator-hero-grid">
+        <div><a class="back-link" href="/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#back"/></svg> Retour à DevStart</a><p class="eyebrow hero-label"><span class="signal-dot"></span> DEVSTART CREATOR</p><h1 id="hero-title">Donne une forme<br><span>à tes idées.</span></h1><p class="hero-summary">Précise ton intention, ta palette et ton format. L’atelier assemble ton brief, génère une maquette SVG en direct et l’envoie vers l’Agent IA.</p><a class="button button-dark" href="#atelier">Créer un prompt <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a></div>
+        <div class="creator-art" aria-hidden="true"><div class="design-sheet"><div class="design-top"><span></span><span>01 / DIRECTION ARTISTIQUE</span></div><div class="design-graphic"><span></span><span></span><span></span><svg class="icon"><use href="/assets/icons.svg#spark"/></svg></div><div class="design-swatches"><i></i><i></i><i></i><span>DEVSTART STUDIO</span></div></div><span class="design-label"><svg class="icon"><use href="/assets/icons.svg#image"/></svg> Brief visuel</span></div>
+      </div>
+    </section>
+    <section class="section builder-section" id="atelier" aria-labelledby="builder-title">
+      <div class="wrap">
+        <div class="section-head"><div><p class="eyebrow section-label"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#spark"/></svg> LE GÉNÉRATEUR</p><h2 id="builder-title">Compose ton brief.</h2><p>Le prompt et la maquette SVG se mettent à jour en temps réel pendant que tu écris.</p></div></div>
+        <div class="builder-grid">
+          <form id="brief" class="builder-panel" method="post" autocomplete="off">
+            <div class="panel-title"><div><p class="eyebrow">01 / BRIEF</p><h3>Ta direction artistique</h3></div><button class="button button-small button-light" type="button" id="fill-example"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#spark"/></svg> Exemple</button></div>
+            <div class="fields">
+              <label>Type de visuel<select name="kind"><option>Logo officiel</option><option>Affiche publicitaire</option><option>Image hero Web</option><option>Visuel promotionnel</option><option>Personnage publicitaire</option><option>Pack favicon</option><option>Icônes d’application</option><option>Photo produit</option><option>Infographie</option><option>Campagne visuelle</option></select></label>
+              <label>Marque ou projet<input name="brand" maxlength="100" placeholder="Ex. Atelier Rive Claire"></label>
+              <label class="field-wide">Sujet et intention<textarea name="subject" maxlength="700" rows="3" placeholder="Que doit-on voir ? Quelle impression veux-tu créer ?"></textarea></label>
+              <label>Style visuel<input name="style" maxlength="150" placeholder="Ex. Éditorial, formes géométriques"></label>
+              <label>Palette (noms ou #HEX)<input name="colors" maxlength="150" placeholder="Ex. #15372e, #d1f580, crème"></label>
+              <label>Format<select name="format"><option>1:1 carré</option><option>9:16 vertical</option><option>16:9 paysage</option><option>4:5 portrait</option><option>A4 vertical</option><option>Fond transparent si possible</option></select></label>
+              <label>Texte exact à afficher<input name="text" maxlength="200" placeholder="Laisse vide pour un visuel sans texte"></label>
+              <label class="field-wide">Contraintes et détails<textarea name="details" maxlength="500" rows="2" placeholder="Ex. Laisser de la place à gauche, éviter les reflets…"></textarea></label>
+            </div>
+            <button class="text-button" type="reset"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#reset"/></svg> Réinitialiser le brief</button>
+          </form>
+          <section class="builder-panel output-panel" aria-labelledby="output-title">
+            <div class="panel-title"><div><p class="eyebrow">02 / RÉSULTAT</p><h3 id="output-title">Ton prompt visuel</h3></div><span class="level-tag"><span class="signal-dot"></span> Aperçu en direct</span></div>
+            <pre id="brief-output" class="brief-output" tabindex="0" aria-label="Aperçu du prompt visuel">Active JavaScript pour composer ton prompt visuel.</pre>
+            <div class="button-row">
+              <button id="copy-brief" class="button button-dark" type="button" disabled><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#copy"/></svg> Copier</button>
+              <button id="send-brief-agent" class="button button-acid" type="button" disabled><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bot"/></svg> Générer avec Agent IA</button>
+              <button id="export-brief" class="button button-light" type="button" disabled><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#download"/></svg> TXT</button>
+            </div>
+            <div class="creator-preview-box">
+              <div class="creator-preview-head">
+                <span>Aperçu maquette SVG générée</span>
+                <div class="button-row">
+                  <button type="button" class="button button-small button-light" id="download-svg-preview">Télécharger SVG</button>
+                  <button type="button" class="button button-small button-light" id="download-png-preview">PNG</button>
+                </div>
+              </div>
+              <div class="creator-svg-stage" id="creator-svg-stage"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section id="prompts" class="section library creator-library" aria-labelledby="library-title">
+      <div class="wrap">
+        <div class="section-head"><div><p class="eyebrow section-label"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#layers"/></svg> LA COLLECTION VISUELLE</p><h2 id="library-title">Pars d’un modèle.</h2><p>Retrouve des briefs pour l’identité, la photo, les réseaux et les interfaces.</p></div><button class="button button-light" id="export-library" type="button" disabled><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#download"/></svg> Tout télécharger</button></div>
+        <div class="library-controls"><label class="search-field"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg><span class="visually-hidden">Rechercher un modèle visuel</span><input id="prompt-search" type="search" placeholder="Rechercher un logo, une affiche, une photo…" autocomplete="off"></label><div class="filter-list" id="prompt-filters" role="group" aria-label="Filtrer les modèles visuels"></div></div>
+        <p class="result-count" id="prompt-count" aria-live="polite"></p><div class="prompt-grid" id="prompt-grid"></div>
+        <div class="library-end"><button class="button button-light" id="show-more" type="button" hidden>Voir plus de modèles <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#down"/></svg></button></div>
+      </div>
+    </section>
+    <section class="section guide" aria-labelledby="guide-title">
+      <div class="wrap guide-grid">
+        <div><p class="eyebrow section-label">PETIT GUIDE VISUEL</p><h2 id="guide-title">Les détails font le brief.</h2><p>Décris ce que tu veux voir, mais aussi ce que tu ne veux pas.</p></div>
+        <div class="faq">
+          <details><summary>Quoi préciser sur la composition ?<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#down"/></svg></summary><p>Indique le cadrage, le sujet principal, sa position et les espaces à garder libres. Choisis le format dès le départ : une couverture web demande un autre placement qu’une story verticale.</p></details>
+          <details><summary>Comment obtenir un texte lisible ?<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#down"/></svg></summary><p>Donne la phrase exacte, courte si possible. Vérifie les lettres et l’orthographe sur l’image produite. Pour un texte long, génère le fond sans inscription et ajoute le texte dans un outil de mise en page.</p></details>
+          <details><summary>Que vérifier avant d’utiliser un logo généré ?<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#down"/></svg></summary><p>Teste sa lisibilité en petit et en monochrome, vérifie qu’il ne ressemble pas à un signe existant et prépare une version vectorielle si le logo doit être agrandi ou imprimé.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="/" aria-label="DevStart, accueil"><img width="34" height="34" src="/assets/mark.svg" alt=""><span>Dev<span>Start</span></span></a><p>Un espace pour apprendre, créer et expérimenter.</p><span class="connection" data-connection aria-live="polite"><span class="signal-dot"></span><span>En ligne</span></span></div></footer>
+    </div>
+  </div>
+  <nav class="mobile-dock" aria-label="Navigation mobile">
+    <a class="dock-item" href="/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#home"/></svg><span>Accueil</span></a>
+    <a class="dock-item" href="/library/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#layers"/></svg><span>Bibliothèque</span></a>
+    <a class="dock-item dock-plus" href="/publish/" aria-label="Publier un site"><span class="dock-plus-circle"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg></span><span>Publier</span></a>
+    <a class="dock-item" href="/creator/" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#spark"/></svg><span>Creator</span></a>
+    <a class="dock-item" href="/agent/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bot"/></svg><span>Agent IA</span></a>
+  </nav>
+</body>
+</html>

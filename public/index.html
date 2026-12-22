@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8faf7">
+  <meta name="description" content="DevStart Studio — Application PWA complète : tableau de bord, hébergement instantané, Agent IA avec mémoire et skills, bibliothèque web et coffre SVG/code.">
+  <title>DevStart — Tableau de bord Studio</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/assets/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/home.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="app-sidebar-slot"></div>
+    <div class="app-main-col">
+      <!-- Compact Mobile App Bar -->
+      <div class="app-mobile-bar">
+        <div class="app-mobile-bar-left">
+          <button type="button" class="icon-button" data-mobile-drawer-open aria-label="Ouvrir le menu"><svg class="icon"><use href="/assets/icons.svg#menu"/></svg></button>
+          <a class="brand" href="/" style="font-size:17px"><img width="28" height="28" src="/assets/mark.svg" alt=""><span>Dev<span>Start</span></span></a>
+        </div>
+        <div class="app-mobile-bar-right">
+          <button type="button" class="icon-button" data-open-palette aria-label="Rechercher"><svg class="icon"><use href="/assets/icons.svg#search"/></svg></button>
+          <button class="account-pill" type="button" data-account-pill><svg class="icon"><use href="/assets/icons.svg#user"/></svg><span>ID</span></button>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Thème"><svg class="icon"><use href="/assets/icons.svg#moon"/></svg></button>
+        </div>
+      </div>
+
+      <main class="dash-wrap" id="contenu">
+        <!-- Dashboard Header -->
+        <header class="dash-header">
+          <div>
+            <p class="eyebrow"><span class="signal-dot"></span> DEVSTART STUDIO APP</p>
+            <h1 id="dash-greeting">Bonjour, prêt à <span>construire ?</span></h1>
+            <p class="dash-sub">Pilote tes sites publiés, ton Agent IA, ta mémoire créative et tes ressources depuis un seul espace.</p>
+          </div>
+          <div class="button-row">
+            <button type="button" class="button button-light" data-open-palette><svg class="icon"><use href="/assets/icons.svg#search"/></svg> Rechercher <kbd style="font:700 10px var(--mono);opacity:.65">Ctrl K</kbd></button>
+            <a class="button button-acid" href="/agent/"><svg class="icon"><use href="/assets/icons.svg#bot"/></svg> Agent IA</a>
+            <a class="button button-dark" href="/publish/"><svg class="icon"><use href="/assets/icons.svg#plus"/></svg> Publier un site</a>
+          </div>
+        </header>
+
+        <!-- Live KPI Metrics Row -->
+        <section class="kpi-grid" aria-label="Indicateurs de votre espace">
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Sites publiés</span><svg class="icon" style="color:var(--green)"><use href="/assets/icons.svg#globe"/></svg></div>
+            <div class="kpi-val" id="kpi-sites">0</div>
+            <div class="kpi-foot" id="kpi-sites-foot">Domaines gratuits actifs</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Skills &amp; Mémoire IA</span><svg class="icon" style="color:var(--green)"><use href="/assets/icons.svg#brain"/></svg></div>
+            <div class="kpi-val" id="kpi-skills">0</div>
+            <div class="kpi-foot" id="kpi-mem-foot">Règles de qualité actives</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Parcours Web</span><svg class="icon" style="color:var(--green)"><use href="/assets/icons.svg#book"/></svg></div>
+            <div class="kpi-val" id="kpi-course">0/8</div>
+            <div class="kpi-foot" id="kpi-course-foot">Progression locale</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Coffre Ressources</span><svg class="icon" style="color:var(--green)"><use href="/assets/icons.svg#code"/></svg></div>
+            <div class="kpi-val" id="kpi-assets">40+</div>
+            <div class="kpi-foot">Snippets, icônes SVG &amp; logos</div>
+          </div>
+        </section>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dash-grid">
+          <!-- Left: Quick Launch Actions + Recent Sites -->
+          <div style="display:grid;gap:16px;align-content:start">
+            <section class="dash-card">
+              <div class="dash-card-head">
+                <h2><svg class="icon"><use href="/assets/icons.svg#spark"/></svg> Actions rapides</h2>
+                <span style="font-size:11px;color:var(--body)">Accès direct en 1 clic</span>
+              </div>
+              <div class="quick-actions-grid">
+                <a class="qa-tile is-primary" href="/agent/">
+                  <span class="qa-ic"><svg class="icon"><use href="/assets/icons.svg#bot"/></svg></span>
+                  <strong>Créer avec l’Agent IA</strong>
+                  <small>Génère sites, dashboards &amp; visuels SVG en direct</small>
+                </a>
+                <a class="qa-tile" href="/publish/">
+                  <span class="qa-ic"><svg class="icon"><use href="/assets/icons.svg#upload"/></svg></span>
+                  <strong>Publier ZIP / HTML</strong>
+                  <small>Analyse auto &amp; domaine gratuit immédiat</small>
+                </a>
+                <a class="qa-tile" href="/publish/?tab=sites">
+                  <span class="qa-ic"><svg class="icon"><use href="/assets/icons.svg#globe"/></svg></span>
+                  <strong>Mes Sites</strong>
+                  <small>Éditeur live, versions, pause &amp; export ZIP</small>
+                </a>
+                <a class="qa-tile" href="/vault/">
+                  <span class="qa-ic"><svg class="icon"><use href="/assets/icons.svg#code"/></svg></span>
+                  <strong>Coffre Code &amp; SVG</strong>
+                  <small>16 snippets, 48 icônes &amp; 14 logos pro</small>
+                </a>
+                <a class="qa-tile" href="/library/">
+                  <span class="qa-ic"><svg class="icon"><use href="/assets/icons.svg#layers"/></svg></span>
+                  <strong>Bibliothèque Web</strong>
+                  <small>Prompts prêts à personnaliser &amp; favoris</small>
+                </a>
+                <a class="qa-tile" href="/creator/">
+                  <span class="qa-ic"><svg class="icon"><use href="/assets/icons.svg#image"/></svg></span>
+                  <strong>DevStart Creator</strong>
+                  <small>Briefs artistiques &amp; maquettes SVG/PNG</small>
+                </a>
+              </div>
+            </section>
+
+            <section class="dash-card">
+              <div class="dash-card-head">
+                <h2><svg class="icon"><use href="/assets/icons.svg#globe"/></svg> Mes Sites récents</h2>
+                <a href="/publish/?tab=sites" style="font-size:12px;font-weight:800;color:var(--green)">Tout gérer →</a>
+              </div>
+              <div id="dash-recent-sites" class="dash-site-list"></div>
+            </section>
+
+            <section class="dash-card">
+              <div class="dash-card-head">
+                <h2><svg class="icon"><use href="/assets/icons.svg#layers"/></svg> Modèles populaires à lancer</h2>
+                <a href="/library/" style="font-size:12px;font-weight:800;color:var(--green)">Voir la bibliothèque →</a>
+              </div>
+              <div id="dash-featured-prompts" class="quick-actions-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+            </section>
+          </div>
+
+          <!-- Right: AI Engine Status + Course Progress + Quick Logo/Code Preview -->
+          <div style="display:grid;gap:16px;align-content:start">
+            <section class="engine-status-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <span class="eyebrow" style="color:var(--accent)"><span class="signal-dot" style="background:var(--accent)"></span> MOTEUR ACTIF</span>
+                <span style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.12)">Prêt</span>
+              </div>
+              <h2 style="font-size:20px;margin:10px 0 4px;letter-spacing:-.03em">DevStart Studio Intégré</h2>
+              <p>Connecté à ta mémoire persistante et aux compétences UI/UX modernes pour produire des interfaces propres et responsives.</p>
+              <div class="skill-pill-row" id="dash-skill-pills"></div>
+              <div class="button-row" style="margin-top:14px">
+                <a class="button button-small button-acid" href="/agent/?panel=brain"><svg class="icon"><use href="/assets/icons.svg#brain"/></svg> Gérer Mémoire &amp; Skills</a>
+                <a class="button button-small button-light" href="/agent/" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)">Ouvrir le Studio</a>
+              </div>
+            </section>
+
+            <section class="dash-card">
+              <div class="dash-card-head">
+                <h2><svg class="icon"><use href="/assets/icons.svg#book"/></svg> Parcours Web (8 étapes)</h2>
+                <span id="dash-course-pct" style="font-size:12px;font-weight:800;color:var(--green)">0%</span>
+              </div>
+              <div class="progress-track" style="margin-bottom:12px"><div class="progress-fill" id="dash-course-fill"></div></div>
+              <div id="dash-course-list" style="display:grid;gap:6px"></div>
+            </section>
+
+            <section class="dash-card">
+              <div class="dash-card-head">
+                <h2><svg class="icon"><use href="/assets/icons.svg#code"/></svg> Coffre SVG &amp; Logos</h2>
+                <a href="/vault/" style="font-size:12px;font-weight:800;color:var(--green)">Ouvrir le coffre →</a>
+              </div>
+              <div id="dash-vault-preview" class="dash-vault-grid"></div>
+              <div id="dash-vault-icons" class="dash-vault-icons-strip"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <nav class="mobile-dock" aria-label="Navigation mobile">
+    <a class="dock-item" href="/" aria-current="page"><svg class="icon"><use href="/assets/icons.svg#home"/></svg><span>Accueil</span></a>
+    <a class="dock-item" href="/library/"><svg class="icon"><use href="/assets/icons.svg#layers"/></svg><span>Bibliothèque</span></a>
+    <a class="dock-item dock-plus" href="/publish/" aria-label="Publier un site"><span class="dock-plus-circle"><svg class="icon"><use href="/assets/icons.svg#plus"/></svg></span><span>Publier</span></a>
+    <a class="dock-item" href="/creator/"><svg class="icon"><use href="/assets/icons.svg#spark"/></svg><span>Creator</span></a>
+    <a class="dock-item" href="/agent/"><svg class="icon"><use href="/assets/icons.svg#bot"/></svg><span>Agent IA</span></a>
+  </nav>
+</body>
+</html>

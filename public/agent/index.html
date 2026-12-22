@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8faf7">
+  <meta name="description" content="DevStart Agent IA — Studio de création web autonome avec mémoire, compétences expertes, coffre de code, icônes SVG, aperçu live et publication instantanée.">
+  <title>DevStart Agent — Studio IA</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/assets/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/agent.js"></script>
+</head>
+<body class="agent-body">
+  <div class="app-layout">
+    <div id="app-sidebar-slot"></div>
+    <div class="app-main-col">
+      <!-- Compact Mobile App Bar -->
+      <div class="app-mobile-bar">
+        <div class="app-mobile-bar-left">
+          <button type="button" class="icon-button" data-mobile-drawer-open aria-label="Menu"><svg class="icon"><use href="/assets/icons.svg#menu"/></svg></button>
+          <a class="brand" href="/" style="font-size:17px"><img width="28" height="28" src="/assets/mark.svg" alt=""><span>Dev<span>Start</span></span></a>
+        </div>
+        <div class="app-mobile-bar-right">
+          <button class="account-pill" type="button" data-account-pill><svg class="icon"><use href="/assets/icons.svg#user"/></svg><span>ID</span></button>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Thème"><svg class="icon"><use href="/assets/icons.svg#moon"/></svg></button>
+        </div>
+      </div>
+
+      <!-- 3-Pane Agent Studio Workspace -->
+      <div class="agent-app-main" id="agent-workspace">
+        <!-- Left Conversations Drawer -->
+        <aside class="agent-sidebar-v3" id="agent-conv-panel" aria-label="Conversations">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <strong style="font-size:12px;letter-spacing:.08em;color:var(--forest)">SESSIONS IA</strong>
+            <div style="display:flex;gap:4px">
+              <button class="button button-small button-dark" type="button" id="new-chat-btn" style="min-height:30px;padding:0 9px"><svg class="icon"><use href="/assets/icons.svg#plus"/></svg> Nouveau</button>
+              <button class="icon-button agent-show-mobile" type="button" id="close-conv-btn" style="width:30px;height:30px;display:none" aria-label="Fermer"><svg class="icon"><use href="/assets/icons.svg#close"/></svg></button>
+            </div>
+          </div>
+
+          <label style="display:grid;gap:4px;font-size:11px;font-weight:800;color:var(--forest)">
+            Site en contexte
+            <select id="agent-site-context" style="min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--wash);color:var(--ink);font-size:12px">
+              <option value="">Nouveau projet</option>
+            </select>
+          </label>
+
+          <input id="conv-search" type="search" placeholder="Filtrer les sessions…" style="min-height:32px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:12px">
+
+          <div class="conv-list" id="conv-list"></div>
+
+          <div style="display:grid;gap:6px;padding-top:8px;border-top:1px solid var(--line)">
+            <button class="button button-small button-light" type="button" id="export-chat-md" style="width:100%"><svg class="icon"><use href="/assets/icons.svg#download"/></svg> Exporter (.md)</button>
+            <button class="button button-small button-light" type="button" id="open-settings-side" style="width:100%"><svg class="icon"><use href="/assets/icons.svg#settings"/></svg> Modèles &amp; API</button>
+          </div>
+        </aside>
+
+        <!-- Center Chat Column -->
+        <main class="agent-center-v3">
+          <div class="agent-topbar-v3">
+            <div class="agent-top-left">
+              <button type="button" class="icon-button" id="toggle-conv-btn" title="Historique des sessions" aria-label="Historique"><svg class="icon"><use href="/assets/icons.svg#folder"/></svg></button>
+              <button type="button" class="agent-model-pill" id="model-pill-btn" title="Configurer le modèle IA">
+                <span class="signal-dot"></span>
+                <span id="active-provider-label">DevStart Studio Intégré</span>
+              </button>
+            </div>
+            <div class="agent-top-right">
+              <button type="button" class="button button-small button-light agent-hide-sm" id="insert-url-btn" style="min-height:32px;padding:0 10px"><svg class="icon"><use href="/assets/icons.svg#globe"/></svg> URL</button>
+              <button type="button" class="button button-small button-light" id="toggle-inspector-btn" style="min-height:32px;padding:0 9px" title="Aperçu, Code, Mémoire &amp; Skills"><svg class="icon"><use href="/assets/icons.svg#panel-right"/></svg><span class="agent-hide-sm"> Studio</span></button>
+              <button type="button" class="button button-small button-acid" id="open-settings-top" style="min-height:32px;padding:0 10px"><svg class="icon"><use href="/assets/icons.svg#settings"/></svg><span class="agent-hide-sm"> API</span></button>
+            </div>
+          </div>
+
+          <div class="agent-messages-v3" id="agent-messages" aria-live="polite"></div>
+
+          <div class="agent-composer-v3">
+            <div class="agent-composer-inner-v3">
+              <div class="quick-chips-v3" aria-label="Suggestions rapides">
+                <button type="button" class="quick-chip" data-chip="Crée une landing page SaaS ultra moderne avec hero Bento, grille tarifs mensuel/annuel, FAQ et mode sombre">Landing SaaS Pro</button>
+                <button type="button" class="quick-chip" data-chip="Crée un dashboard analytique moderne avec sidebar, 4 cartes KPI et graphique SVG interactif">Dashboard App</button>
+                <button type="button" class="quick-chip" data-chip="Dessine une bannière logo SVG premium pour une marque créative nommée AuraLab">Visuel SVG</button>
+                <button type="button" class="quick-chip" data-chip="/url https://devstart0.netlify.app">Cadre URL</button>
+                <button type="button" class="quick-chip" data-chip="/theme dark #d1f580">Mode sombre</button>
+              </div>
+              <div class="attachments-bar" id="attachments-bar" hidden></div>
+              <form class="composer-shell" id="agent-form">
+                <button class="icon-button" type="button" id="attach-file-btn" title="Joindre ZIP, HTML, CSS, JS ou image" aria-label="Joindre un fichier"><svg class="icon"><use href="/assets/icons.svg#upload"/></svg></button>
+                <input type="file" id="agent-file-input" multiple accept=".html,.htm,.css,.js,.json,.svg,.zip,.png,.jpg,.jpeg,.webp,.txt,.md" hidden>
+                <textarea id="agent-input" rows="1" placeholder="Décris un site, un visuel, /url ou /theme…"></textarea>
+                <button class="icon-button" type="button" id="voice-btn" title="Dictée vocale" aria-label="Dictée vocale"><svg class="icon"><use href="/assets/icons.svg#mic"/></svg></button>
+                <button class="button button-dark button-small" type="submit" id="send-btn" style="min-height:34px;padding:0 12px;border-radius:10px"><svg class="icon"><use href="/assets/icons.svg#send"/></svg><span class="agent-hide-sm"> Envoyer</span></button>
+              </form>
+              <div class="composer-meta-row">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <button type="button" class="optimize-toggle is-on" id="optimize-toggle" title="Enrichit automatiquement ton prompt avec les bonnes pratiques UI/UX">
+                    <svg class="icon" style="width:13px;height:13px"><use href="/assets/icons.svg#wand"/></svg>
+                    Optimiseur Pro
+                  </button>
+                  <button type="button" class="chat-mini-btn" id="open-skills-chip"><svg class="icon" style="width:13px;height:13px"><use href="/assets/icons.svg#brain"/></svg> <span id="knowledge-summary">5 mémoires · 7 skills</span></button>
+                </div>
+                <span class="agent-hide-sm">Entrée pour envoyer · Shift+Entrée ligne</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- Right Inspector Drawer (Preview / Code / Memory & Skills / Vault) -->
+        <aside class="agent-inspector" id="agent-inspector" aria-label="Inspecteur Studio">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--line)">
+            <strong style="font-size:12px;letter-spacing:.06em;color:var(--forest)">STUDIO INSPECTEUR</strong>
+            <button type="button" class="icon-button" id="close-inspector-btn" style="width:28px;height:28px" aria-label="Fermer l’inspecteur"><svg class="icon"><use href="/assets/icons.svg#close"/></svg></button>
+          </div>
+          <div class="insp-tabs" role="tablist">
+            <button type="button" class="insp-tab is-active" data-insp-tab="preview">Aperçu</button>
+            <button type="button" class="insp-tab" data-insp-tab="code">Code</button>
+            <button type="button" class="insp-tab" data-insp-tab="brain">Mémoire</button>
+            <button type="button" class="insp-tab" data-insp-tab="vault">Vault</button>
+          </div>
+          <div class="insp-body" id="insp-body"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <nav class="mobile-dock" aria-label="Navigation mobile">
+    <a class="dock-item" href="/"><svg class="icon"><use href="/assets/icons.svg#home"/></svg><span>Accueil</span></a>
+    <a class="dock-item" href="/library/"><svg class="icon"><use href="/assets/icons.svg#layers"/></svg><span>Bibliothèque</span></a>
+    <a class="dock-item dock-plus" href="/publish/" aria-label="Publier un site"><span class="dock-plus-circle"><svg class="icon"><use href="/assets/icons.svg#plus"/></svg></span><span>Publier</span></a>
+    <a class="dock-item" href="/creator/"><svg class="icon"><use href="/assets/icons.svg#spark"/></svg><span>Creator</span></a>
+    <a class="dock-item" href="/agent/" aria-current="page"><svg class="icon"><use href="/assets/icons.svg#bot"/></svg><span>Agent IA</span></a>
+  </nav>
+</body>
+</html>

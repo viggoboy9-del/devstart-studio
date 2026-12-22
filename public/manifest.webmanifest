@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "DevStart — Studio Web, Publication & Agent IA",
+  "short_name": "DevStart",
+  "description": "Apprends le développement web, explore la bibliothèque, publie tes sites instantanément et construis avec DevStart Agent IA.",
+  "lang": "fr",
+  "dir": "ltr",
+  "scope": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#f8faf7",
+  "background_color": "#fbfcfa",
+  "categories": ["education", "productivity", "developer"],
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Publier un site (+)", "short_name": "Publier", "url": "/publish/", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "DevStart Agent IA", "short_name": "Agent IA", "url": "/agent/", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "La Bibliothèque Web", "short_name": "Bibliothèque", "url": "/library/", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "DevStart Creator", "short_name": "Creator", "url": "/creator/", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

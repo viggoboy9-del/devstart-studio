@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8faf7">
+  <meta name="description" content="Crée ton compte ID, importe un fichier ZIP ou HTML, analyse ton site et publie-le instantanément sur Nom.devstart0.netlify.app.">
+  <title>Publier un site &amp; Mes Sites — DevStart</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/publish.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="app-sidebar-slot"></div>
+    <div class="app-main-col">
+      <div class="app-mobile-bar">
+        <div class="app-mobile-bar-left">
+          <button type="button" class="icon-button" data-mobile-drawer-open aria-label="Menu"><svg class="icon"><use href="/assets/icons.svg#menu"/></svg></button>
+          <a class="brand" href="/" style="font-size:17px"><img width="28" height="28" src="/assets/mark.svg" alt=""><span>Dev<span>Start</span></span></a>
+        </div>
+        <div class="app-mobile-bar-right">
+          <button class="account-pill" type="button" data-account-pill><svg class="icon"><use href="/assets/icons.svg#user"/></svg><span>ID</span></button>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Thème"><svg class="icon"><use href="/assets/icons.svg#moon"/></svg></button>
+        </div>
+      </div>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <main id="contenu" tabindex="-1">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="eyebrow hero-label"><span class="signal-dot"></span> HÉBERGEMENT INSTANTANÉ DEVSTART</p>
+        <h1>Publie ton site.<br><span>En ligne immédiatement.</span></h1>
+        <p class="page-hero-sub">Crée ton compte avec ton ID, importe un fichier <strong>.ZIP</strong> complet ou <strong>.HTML</strong>, obtiens ton domaine <code>Nom.devstart0.netlify.app</code> et modifie ton site à volonté.</p>
+        <div class="studio-tabs" role="tablist" aria-label="Espaces de publication">
+          <button class="studio-tab" type="button" role="tab" aria-selected="true" data-tab="publish"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#upload"/></svg> Publier un site</button>
+          <button class="studio-tab" type="button" role="tab" aria-selected="false" data-tab="sites"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg> Mes Sites (<span data-sites-count>0</span>)</button>
+          <button class="studio-tab" type="button" role="tab" aria-selected="false" data-tab="editor"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#edit"/></svg> Éditeur &amp; Mises à jour</button>
+          <button class="studio-tab" type="button" role="tab" aria-selected="false" data-tab="account"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#user"/></svg> Mon Compte &amp; Sauvegarde</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-block:36px 70px">
+      <div class="wrap">
+        <!-- TAB 1: PUBLISH -->
+        <div data-panel="publish">
+          <div class="publish-grid">
+            <div class="panel-card">
+              <div class="panel-title">
+                <div><p class="eyebrow">01 / COMPTE &amp; IMPORT</p><h3>Importer ton projet Web</h3></div>
+                <button class="button button-small button-light" type="button" id="load-starter-site"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#spark"/></svg> Charger un exemple</button>
+              </div>
+
+              <div id="publish-account-banner" style="margin-bottom:16px;padding:12px;border-radius:12px;background:var(--wash);border:1px solid var(--line)"></div>
+
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Déposer un fichier ZIP ou HTML">
+                <div class="dropzone-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#upload"/></svg></div>
+                <strong>Glisse-dépose ton fichier .ZIP ou .HTML ici</strong>
+                <p style="font-size:12px;color:var(--body);margin:4px 0 12px">Supporte les archives ZIP complètes (HTML, CSS, JS, images, polices) ou un fichier HTML autonome.</p>
+                <div class="button-row" style="justify-content:center">
+                  <button class="button button-small button-dark" type="button" id="pick-zip-html">Choisir ZIP / HTML</button>
+                  <button class="button button-small button-light" type="button" id="pick-folder">Importer un dossier</button>
+                </div>
+                <input type="file" id="file-input" accept=".zip,.html,.htm,.css,.js,.svg,.png,.jpg,.jpeg,.webp,.json" multiple hidden>
+                <input type="file" id="folder-input" webkitdirectory directory multiple hidden>
+              </div>
+
+              <form id="publish-form" style="margin-top:18px" autocomplete="off">
+                <div class="fields">
+                  <label>Nom du site / Sous-domaine *
+                    <input name="slug" id="slug-input" required minlength="2" maxlength="48" placeholder="ex. mon-portfolio">
+                  </label>
+                  <label>Titre du projet
+                    <input name="title" id="title-input" maxlength="80" placeholder="Détecté automatiquement">
+                  </label>
+                  <label class="field-wide">Description
+                    <input name="description" id="desc-input" maxlength="160" placeholder="Courte description du site publié">
+                  </label>
+                </div>
+
+                <div class="domain-preview-bar" aria-live="polite">
+                  <span>https://</span><span class="slug-highlight" id="slug-preview">nom</span><span>.devstart0.netlify.app</span>
+                  <span style="margin-left:auto;font-size:11px;opacity:.85" id="local-route-preview">/s/nom/</span>
+                </div>
+                <p class="domain-status" id="slug-status"></p>
+
+                <div class="button-row" style="margin-top:14px">
+                  <button class="button button-dark" type="submit" id="publish-btn" disabled><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg> Analyser et Publier immédiatement</button>
+                  <button class="button button-light" type="button" id="preview-before-publish" disabled><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg> Aperçu isolé</button>
+                </div>
+              </form>
+
+              <div class="published-banner" id="published-success" hidden></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-title">
+                <div><p class="eyebrow">02 / ANALYSE EN DIRECT</p><h3>Diagnostic du site</h3></div>
+                <span class="level-tag" id="analysis-badge">En attente de fichiers</span>
+              </div>
+              <div id="analysis-container">
+                <div class="empty-state">
+                  <strong>Aucun fichier importé</strong>
+                  <p>Dépose un <code>.zip</code> ou un <code>.html</code> à gauche pour lancer l’analyse automatique (structure, liens internes, SEO, mobile, poids).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: MES SITES -->
+        <div data-panel="sites" hidden>
+          <div class="section-head" style="margin-bottom:18px">
+            <div>
+              <p class="eyebrow section-label"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg> MES SITES PUBLIÉS</p>
+              <h2 style="font-size:28px">Gère tes domaines &amp; mises à jour.</h2>
+            </div>
+            <div class="button-row">
+              <button class="button button-dark" type="button" id="new-site-from-list"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg> Publier un nouveau site</button>
+            </div>
+          </div>
+          <div id="sites-list-container" class="sites-grid"></div>
+        </div>
+
+        <!-- TAB 3: LIVE EDITOR -->
+        <div data-panel="editor" hidden>
+          <div class="panel-card" style="padding:14px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <label style="font-size:12px;font-weight:800;color:var(--forest)">Site actif :
+                  <select id="editor-site-select" style="min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)"></select>
+                </label>
+                <span class="site-badge" id="editor-version-badge">—</span>
+                <a class="button button-small button-light" id="editor-open-live" href="#" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#diagonal"/></svg> Ouvrir le site seul</a>
+              </div>
+              <div class="button-row">
+                <input id="editor-commit-note" type="text" placeholder="Note de mise à jour (ex. Nouveau hero)" style="min-height:36px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:12px">
+                <button class="button button-small button-dark" type="button" id="editor-push-update"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#upload"/></svg> Publier la mise à jour</button>
+                <button class="button button-small button-acid" type="button" id="editor-ask-agent"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bot"/></svg> Modifier avec Agent IA</button>
+                <button class="button button-small button-light" type="button" id="editor-history-btn"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#history"/></svg> Historique</button>
+              </div>
+            </div>
+
+            <div class="site-editor-shell" id="site-editor-shell">
+              <div class="editor-files-pane">
+                <div class="pane-header">
+                  <span>Fichiers</span>
+                  <div style="display:flex;gap:4px">
+                    <button type="button" class="icon-button" id="editor-add-file" title="Nouveau fichier"><svg class="icon"><use href="/assets/icons.svg#plus"/></svg></button>
+                    <button type="button" class="icon-button" id="editor-upload-asset" title="Ajouter fichier/image"><svg class="icon"><use href="/assets/icons.svg#upload"/></svg></button>
+                    <input type="file" id="editor-asset-input" multiple hidden>
+                  </div>
+                </div>
+                <div class="file-tree-list" id="editor-file-tree"></div>
+              </div>
+
+              <div class="editor-code-pane">
+                <div class="pane-header">
+                  <span id="editor-current-file">index.html</span>
+                  <div style="display:flex;gap:6px">
+                    <button type="button" class="button button-small button-light" id="editor-delete-file" style="min-height:28px;padding:2px 8px">Supprimer</button>
+                  </div>
+                </div>
+                <textarea class="code-textarea" id="editor-code-area" spellcheck="false" placeholder="Sélectionne un fichier texte pour l’éditer…"></textarea>
+                <div id="editor-binary-preview" hidden style="padding:20px;text-align:center;flex:1;display:grid;place-items:center"></div>
+              </div>
+
+              <div class="editor-preview-pane">
+                <div class="pane-header">
+                  <span>Aperçu en direct (sans DevStart)</span>
+                  <div style="display:flex;gap:4px">
+                    <button type="button" class="button button-small button-light" id="preview-refresh" style="min-height:28px;padding:2px 8px">Actualiser</button>
+                  </div>
+                </div>
+                <iframe class="preview-iframe" id="editor-preview-frame" title="Aperçu en direct du site"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: ACCOUNT & BACKUP -->
+        <div data-panel="account" hidden>
+          <div class="publish-grid">
+            <div class="panel-card">
+              <div class="panel-title"><div><p class="eyebrow">IDENTITÉ CRÉATEUR</p><h3>Créer ou changer de compte ID</h3></div></div>
+              <form id="account-page-form" autocomplete="off">
+                <div class="fields">
+                  <label>ID utilisateur unique *<input name="id" required minlength="3" maxlength="32" placeholder="ex. sara-studio"></label>
+                  <label>Nom ou studio<input name="displayName" maxlength="60" placeholder="Sara Studio"></label>
+                  <label>E-mail (optionnel)<input name="email" type="email" placeholder="sara@exemple.fr"></label>
+                  <label>Code PIN (protection locale)<input name="pin" type="password" maxlength="24" placeholder="Optionnel"></label>
+                </div>
+                <div class="button-row" style="margin-top:14px">
+                  <button class="button button-dark" type="submit"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"/></svg> Créer / Se connecter</button>
+                  <button class="button button-light" type="button" id="account-logout-btn">Se déconnecter</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel-card">
+              <div class="panel-title"><div><p class="eyebrow">SAUVEGARDE &amp; PORTABILITÉ</p><h3>Exporter ou restaurer</h3></div></div>
+              <p style="font-size:13px;color:var(--body);margin-bottom:14px">Tes sites sont stockés dans IndexedDB (fonctionne hors ligne + Service Worker) et synchronisés avec le serveur local/Netlify s’il est actif.</p>
+              <div class="button-row">
+                <button class="button button-dark" type="button" id="export-backup-btn"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#download"/></svg> Exporter mes sites (.json)</button>
+                <button class="button button-light" type="button" id="import-backup-btn"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#upload"/></svg> Importer une sauvegarde</button>
+                <input type="file" id="import-backup-input" accept=".json" hidden>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="/" aria-label="DevStart, accueil"><img width="34" height="34" src="/assets/mark.svg" alt=""><span>Dev<span>Start</span></span></a><p>Publication instantanée &amp; gestion de sites autonomes DevStart.</p><span class="connection" data-connection aria-live="polite"><span class="signal-dot"></span><span>En ligne</span></span></div></footer>
+    </div>
+  </div>
+  <nav class="mobile-dock" aria-label="Navigation mobile">
+    <a class="dock-item" href="/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#home"/></svg><span>Accueil</span></a>
+    <a class="dock-item" href="/library/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#layers"/></svg><span>Bibliothèque</span></a>
+    <a class="dock-item dock-plus" href="/publish/" aria-current="page" aria-label="Publier un site"><span class="dock-plus-circle"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg></span><span>Publier</span></a>
+    <a class="dock-item" href="/creator/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#spark"/></svg><span>Creator</span></a>
+    <a class="dock-item" href="/agent/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bot"/></svg><span>Agent IA</span></a>
+  </nav>
+</body>
+</html>

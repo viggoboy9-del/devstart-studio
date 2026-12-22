@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8faf7">
+  <meta name="description" content="Explore toute la Bibliothèque Web DevStart : prompts de sites, PWA, applications, variables interactives et envoi direct à l’Agent IA.">
+  <title>La Bibliothèque Web — DevStart</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/library-page.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="app-sidebar-slot"></div>
+    <div class="app-main-col">
+      <div class="app-mobile-bar">
+        <div class="app-mobile-bar-left">
+          <button type="button" class="icon-button" data-mobile-drawer-open aria-label="Menu"><svg class="icon"><use href="/assets/icons.svg#menu"/></svg></button>
+          <a class="brand" href="/" style="font-size:17px"><img width="28" height="28" src="/assets/mark.svg" alt=""><span>Dev<span>Start</span></span></a>
+        </div>
+        <div class="app-mobile-bar-right">
+          <button class="account-pill" type="button" data-account-pill><svg class="icon"><use href="/assets/icons.svg#user"/></svg><span>ID</span></button>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Thème"><svg class="icon"><use href="/assets/icons.svg#moon"/></svg></button>
+        </div>
+      </div>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <main id="contenu" tabindex="-1">
+    <section class="page-hero">
+      <div class="wrap page-hero-row">
+        <div>
+          <p class="eyebrow hero-label"><span class="signal-dot"></span> LA BIBLIOTHÈQUE WEB</p>
+          <h1>Des prompts complets.<br><span>Prêts à générer.</span></h1>
+          <p class="page-hero-sub">Filtre par catégorie ou favoris, remplis tes variables en direct et lance la création dans DevStart Agent IA en un clic.</p>
+        </div>
+        <div class="button-row">
+          <button class="button button-dark" type="button" id="add-custom-prompt"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg> Créer un prompt perso</button>
+          <button class="button button-light" id="export-library" type="button" disabled><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#download"/></svg> Tout télécharger</button>
+        </div>
+      </div>
+    </section>
+    <section class="section library" aria-labelledby="library-title">
+      <div class="wrap">
+        <h2 id="library-title" class="visually-hidden">Catalogue des prompts web</h2>
+        <div class="library-controls">
+          <label class="search-field"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"/></svg><span class="visually-hidden">Rechercher un prompt web</span><input id="prompt-search" type="search" placeholder="Rechercher un projet, une catégorie, une techno…" autocomplete="off"></label>
+          <div class="filter-list" id="prompt-filters" role="group" aria-label="Filtrer les projets"></div>
+        </div>
+        <p class="result-count" id="prompt-count" aria-live="polite"></p>
+        <div class="prompt-grid" id="prompt-grid"></div>
+        <div class="library-end"><button class="button button-light" id="show-more" type="button" hidden>Voir plus de projets <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#down"/></svg></button></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="/" aria-label="DevStart, accueil"><img width="34" height="34" src="/assets/mark.svg" alt=""><span>Dev<span>Start</span></span></a><p>La Bibliothèque Web DevStart — Modèles, favoris et génération IA.</p><span class="connection" data-connection aria-live="polite"><span class="signal-dot"></span><span>En ligne</span></span></div></footer>
+    </div>
+  </div>
+  <nav class="mobile-dock" aria-label="Navigation mobile">
+    <a class="dock-item" href="/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#home"/></svg><span>Accueil</span></a>
+    <a class="dock-item" href="/library/" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#layers"/></svg><span>Bibliothèque</span></a>
+    <a class="dock-item dock-plus" href="/publish/" aria-label="Publier un site"><span class="dock-plus-circle"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"/></svg></span><span>Publier</span></a>
+    <a class="dock-item" href="/creator/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#spark"/></svg><span>Creator</span></a>
+    <a class="dock-item" href="/agent/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bot"/></svg><span>Agent IA</span></a>
+  </nav>
+</body>
+</html>
